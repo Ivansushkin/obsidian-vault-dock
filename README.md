@@ -61,11 +61,9 @@ and tile images from the same Obsidian profile.
 ## Switching on desktop
 
 Install and enable the plugin in two vaults, then click the other vault’s tile
-to switch. Use **Switching mode** in the plugin settings to choose how the
-windows behave.
-
-The built-in Obsidian sidebar switcher uses the same mode as the Vault Dock
-tiles. You can change it in either the switcher menu or the plugin settings.
+to switch. Right-click the background of Vault Dock and use **Switching mode**
+to choose how the windows behave. The same setting is also available in the
+built-in Obsidian sidebar switcher menu and the plugin settings.
 
 | Mode                              | Current window                                  | Destination window                                    |
 | --------------------------------- | ----------------------------------------------- | ----------------------------------------------------- |

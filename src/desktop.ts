@@ -1,4 +1,29 @@
+import type { App } from "obsidian";
 import { id as pluginId } from "../manifest.json";
+
+export type NativeDockActions = {
+	manageVaults?: () => void;
+	openSettings?: () => void;
+};
+
+/** Resolve the actions used by Obsidian's desktop sidebar controls. */
+export function getNativeDockActions(app: App): NativeDockActions {
+	const native = app as App & {
+		openVaultChooser?: () => void;
+		setting?: { open?: () => void };
+	};
+	const settings = native.setting;
+	return {
+		manageVaults:
+			typeof native.openVaultChooser === "function"
+				? native.openVaultChooser.bind(native)
+				: undefined,
+		openSettings:
+			typeof settings?.open === "function"
+				? settings.open.bind(settings)
+				: undefined,
+	};
+}
 
 export type Bounds = { x: number; y: number; width: number; height: number };
 export type WindowState = "normal" | "maximized" | "fullscreen";

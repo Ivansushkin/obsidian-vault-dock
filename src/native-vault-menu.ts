@@ -2,14 +2,11 @@ import type { Menu } from "obsidian";
 import type { Desktop } from "./desktop";
 import type { Translate } from "./i18n";
 import {
-	SWITCHING_MODES,
-	switchingModeLabels,
-	type SwitchingMode,
-} from "./switching-mode";
+	addSwitchingModeSection,
+	type SwitchingModeMenuActions,
+} from "./switching-mode-menu";
 
-type NativeVaultMenuOptions = {
-	readMode: () => SwitchingMode | undefined;
-	setMode: (mode: SwitchingMode) => void;
+type NativeVaultMenuOptions = SwitchingModeMenuActions & {
 	selectVault: (path: string) => void;
 	t: Translate;
 };
@@ -62,26 +59,12 @@ export function watchNativeVaultMenu(
 			});
 		// Obsidian fills the menu synchronously and schedules its display.
 		queueMicrotask(() => {
-			const currentMode = readMode();
-			if (!active || currentMode === undefined) {
-				return;
-			}
-			menu.addSeparator();
-			addItem((item) => {
-				item.setTitle(t("switchingMode")).setIsLabel(true);
-			});
-			const labels = switchingModeLabels(t);
-			for (const mode of SWITCHING_MODES) {
-				addItem((item) => {
-					item.setTitle(labels[mode])
-						.setChecked(mode === currentMode)
-						.onClick(() => {
-							if (active && readMode() !== mode) {
-								setMode(mode);
-							}
-						});
-				});
-			}
+			addSwitchingModeSection(
+				{ addSeparator: () => menu.addSeparator(), addItem },
+				document,
+				t,
+				{ readMode: () => (active ? readMode() : undefined), setMode },
+			);
 		});
 		return menu;
 	};

@@ -40,6 +40,7 @@ const en = {
 	shareSettings: "Share settings across vaults",
 	shareSettingsDescription:
 		"Turning this on replaces the shared switching mode and tile images with the settings from this vault.",
+	barAppearance: "Appearance",
 	hideLabels: "Hide vault labels",
 	hideLabelsDescription:
 		"Show square tiles across all vaults in this profile.",
@@ -54,6 +55,8 @@ const en = {
 	tileScaleDescription:
 		"Adjust the size of tiles with and without labels. You can also drag the edge of the bar.",
 	vaults: "Vaults",
+	manageVaults: "Manage vaults",
+	openSettings: "Settings",
 	chooseImageFile: "Choose file…",
 	removeImage: "Remove picture",
 	tileImage: "Picture",
@@ -129,6 +132,7 @@ const messages: Record<Language, Messages> = {
 		shareSettings: "Общие настройки для всех хранилищ",
 		shareSettingsDescription:
 			"При включении общий режим переключения и картинки плиток заменяются настройками из этого хранилища.",
+		barAppearance: "Оформление",
 		hideLabels: "Скрывать подписи хранилищ",
 		hideLabelsDescription:
 			"Показывать квадратные плитки во всех хранилищах этого профиля.",
@@ -143,6 +147,8 @@ const messages: Record<Language, Messages> = {
 		tileScaleDescription:
 			"Изменяйте размер плиток с подписями и без них. Можно также перетаскивать край панели.",
 		vaults: "Хранилища",
+		manageVaults: "Управление хранилищами",
+		openSettings: "Настройки",
 		chooseImageFile: "Выбрать файл…",
 		removeImage: "Убрать картинку",
 		tileImage: "Картинка",
@@ -218,6 +224,7 @@ const messages: Record<Language, Messages> = {
 		shareSettings: "Барлық қоймаға ортақ баптаулар",
 		shareSettingsDescription:
 			"Қосылғанда осы қойманың ауысу режимі мен тақташа суреттері ортақ баптаулардың орнына қолданылады.",
+		barAppearance: "Көрініс",
 		hideLabels: "Қойма атауларын жасыру",
 		hideLabelsDescription:
 			"Осы профильдегі барлық қоймада шаршы тақташаларды көрсету.",
@@ -232,6 +239,8 @@ const messages: Record<Language, Messages> = {
 		tileScaleDescription:
 			"Атаулары бар және жоқ тақташалардың өлшемін өзгертіңіз. Панельдің жиегін сүйреуге де болады.",
 		vaults: "Қоймалар",
+		manageVaults: "Қоймаларды басқару",
+		openSettings: "Баптаулар",
 		chooseImageFile: "Файл таңдау…",
 		removeImage: "Суретті алып тастау",
 		tileImage: "Сурет",
@@ -306,6 +315,7 @@ const messages: Record<Language, Messages> = {
 		shareSettings: "Агульныя налады для ўсіх сховішчаў",
 		shareSettingsDescription:
 			"Пры ўключэнні агульны рэжым пераключэння і выявы плітак замяняюцца наладамі гэтага сховішча.",
+		barAppearance: "Афармленне",
 		hideLabels: "Хаваць подпісы сховішчаў",
 		hideLabelsDescription:
 			"Паказваць квадратныя пліткі ва ўсіх сховішчах гэтага профілю.",
@@ -320,6 +330,8 @@ const messages: Record<Language, Messages> = {
 		tileScaleDescription:
 			"Змяняйце памер плітак з подпісамі і без іх. Можна таксама перацягнуць край панэлі.",
 		vaults: "Сховішчы",
+		manageVaults: "Кіраванне сховішчамі",
+		openSettings: "Налады",
 		chooseImageFile: "Выбраць файл…",
 		removeImage: "Прыбраць выяву",
 		tileImage: "Выява",
@@ -394,6 +406,7 @@ const messages: Record<Language, Messages> = {
 		shareSettings: "Barcha omborlar uchun umumiy sozlamalar",
 		shareSettingsDescription:
 			"Bu sozlama yoqilganda joriy omborning almashish rejimi va plitka rasmlari umumiy sozlamalarni almashtiradi.",
+		barAppearance: "Ko‘rinish",
 		hideLabels: "Ombor nomlarini yashirish",
 		hideLabelsDescription:
 			"Ushbu profildagi barcha omborlarda kvadrat plitkalarni ko‘rsatish.",
@@ -408,6 +421,8 @@ const messages: Record<Language, Messages> = {
 		tileScaleDescription:
 			"Nomli va nomsiz plitkalar o‘lchamini sozlang. Panel chetini sudrash ham mumkin.",
 		vaults: "Omborlar",
+		manageVaults: "Omborlarni boshqarish",
+		openSettings: "Sozlamalar",
 		chooseImageFile: "Fayl tanlash…",
 		removeImage: "Rasmni olib tashlash",
 		tileImage: "Rasm",
@@ -483,6 +498,7 @@ const messages: Record<Language, Messages> = {
 		shareSettings: "在所有仓库间共享设置",
 		shareSettingsDescription:
 			"启用后，将用当前仓库的切换方式和仓库图标覆盖共享设置。",
+		barAppearance: "外观",
 		hideLabels: "隐藏仓库名称",
 		hideLabelsDescription: "在此配置文件的所有仓库中显示方形磁贴。",
 		barPosition: "切换栏位置",
@@ -495,6 +511,8 @@ const messages: Record<Language, Messages> = {
 		tileScaleDescription:
 			"调整有标签和无标签的磁贴大小。也可以拖动切换栏边缘。",
 		vaults: "仓库",
+		manageVaults: "管理仓库",
+		openSettings: "设置",
 		chooseImageFile: "选择文件…",
 		removeImage: "移除图片",
 		tileImage: "图片",
@@ -564,6 +582,7 @@ const messages: Record<Language, Messages> = {
 		shareSettings: "在所有儲存庫之間共用設定",
 		shareSettingsDescription:
 			"啟用後，將以目前儲存庫的切換方式與儲存庫圖示覆寫共用設定。",
+		barAppearance: "外觀",
 		hideLabels: "隱藏儲存庫名稱",
 		hideLabelsDescription: "在此設定檔的所有儲存庫中顯示方形圖塊。",
 		barPosition: "切換列位置",
@@ -576,6 +595,8 @@ const messages: Record<Language, Messages> = {
 		tileScaleDescription:
 			"調整有標籤和無標籤的圖塊大小。也可以拖曳切換列邊緣。",
 		vaults: "儲存庫",
+		manageVaults: "管理儲存庫",
+		openSettings: "設定",
 		chooseImageFile: "選擇檔案…",
 		removeImage: "移除圖片",
 		tileImage: "圖片",
@@ -646,6 +667,7 @@ const messages: Record<Language, Messages> = {
 		shareSettings: "保管庫間で設定を共有",
 		shareSettingsDescription:
 			"オンにすると、共有設定の切り替えモードとアイコンを現在の保管庫の設定で上書きします。",
+		barAppearance: "外観",
 		hideLabels: "保管庫名を非表示",
 		hideLabelsDescription:
 			"このプロファイルのすべての保管庫で正方形のタイルを表示します。",
@@ -660,6 +682,8 @@ const messages: Record<Language, Messages> = {
 		tileScaleDescription:
 			"ラベルの有無にかかわらずタイルのサイズを調整します。バーの端をドラッグすることもできます。",
 		vaults: "保管庫",
+		manageVaults: "保管庫を管理",
+		openSettings: "設定",
 		chooseImageFile: "ファイルを選択…",
 		removeImage: "画像を取り除く",
 		tileImage: "画像",

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+- Open Obsidian’s vault manager and settings from new buttons in the desktop
+  dock. The buttons stay visible while you scroll the vault tiles.
+- Right-click the desktop dock’s background to change the switching mode.
+  The menu marks the active mode and uses the same setting as the built-in
+  vault switcher and the plugin settings.
+- The desktop dock’s context menu groups controls by position, appearance,
+  and switching mode.
+
 ## 1.1.1
 
 - Use Obsidian's DOM helpers for the desktop and mobile docks.

@@ -1,13 +1,19 @@
 import { getLanguage, Menu, Notice, Platform, Plugin } from "obsidian";
 import { Bar, mountBar } from "./bar";
 import { DEFAULT_BAR_POSITION } from "./bar-position";
-import { connectDesktop, type Desktop, type RegisteredVault } from "./desktop";
+import {
+	connectDesktop,
+	type Desktop,
+	getNativeDockActions,
+	type RegisteredVault,
+} from "./desktop";
 import { Handoff } from "./handoff";
 import { getMessages, type Translate } from "./i18n";
 import { startMobileDock } from "./mobile";
 import { watchNativeVaultMenu } from "./native-vault-menu";
 import { SettingsStore, type SettingsSnapshot } from "./settings-store";
 import { SwitcherSettingsTab } from "./settings-tab";
+import type { SwitchingModeMenuActions } from "./switching-mode-menu";
 
 export default class ObsidianVaultDockPlugin extends Plugin {
 	private vaults: RegisteredVault[] = [];
@@ -176,6 +182,10 @@ export default class ObsidianVaultDockPlugin extends Plugin {
 				new Notice(t("switchFailed"));
 			}
 		};
+		const switchingMode: SwitchingModeMenuActions = {
+			readMode: () => (this.disposed ? undefined : settings?.mode),
+			setMode: (mode) => void settingsTab.setControlValue("mode", mode),
+		};
 		const bar = new Bar(
 			container.ownerDocument,
 			this.app,
@@ -202,6 +212,8 @@ export default class ObsidianVaultDockPlugin extends Plugin {
 				void settingsTab.setControlValue("barPosition", position),
 			(hideLabels) =>
 				void settingsTab.setControlValue("hideLabels", hideLabels),
+			switchingMode,
+			getNativeDockActions(this.app),
 		);
 		const settingsTab = new SwitcherSettingsTab(
 			this,
@@ -253,9 +265,7 @@ export default class ObsidianVaultDockPlugin extends Plugin {
 		});
 		this.register(
 			watchNativeVaultMenu(Menu, container.ownerDocument, desktop, {
-				readMode: () => settings?.mode,
-				setMode: (mode) =>
-					void settingsTab.setControlValue("mode", mode),
+				...switchingMode,
 				selectVault: (path) => {
 					try {
 						const target = desktop

@@ -879,14 +879,18 @@ test("the stock sidebar menu shows the current mode and routes vault selections"
 				const row = {};
 				const item = {
 					setTitle(title) {
-						row.title = title;
+						row.title =
+							typeof title === "string"
+								? title
+								: title.textContent;
 						return this;
 					},
 					setChecked(checked) {
 						row.checked = checked;
 						return this;
 					},
-					setIsLabel() {
+					setIsLabel(isLabel) {
+						row.isLabel = isLabel;
 						return this;
 					},
 					onClick(callback) {
@@ -900,7 +904,14 @@ test("the stock sidebar menu shows the current mode and routes vault selections"
 			},
 		}),
 	};
-	const document = {};
+	const document = {
+		createElement: () => ({}),
+		createDocumentFragment: () => ({
+			append(caption) {
+				this.textContent = caption.textContent;
+			},
+		}),
+	};
 	const openMenu = async (type = "click", isVaultSwitcher = true) => {
 		const menu = menuType.forEvent({
 			type,
@@ -928,6 +939,7 @@ test("the stock sidebar menu shows the current mode and routes vault selections"
 		t: (key) => key,
 	});
 	let rows = await openMenu();
+	assert.equal(rows[1].isLabel, true);
 	assert.deepEqual(
 		rows.map(({ title, checked }) => [title, checked]),
 		[

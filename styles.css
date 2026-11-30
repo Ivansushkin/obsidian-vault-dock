@@ -33,6 +33,38 @@
 	scroll-padding: var(--size-4-1);
 }
 
+.vault-dock-menu-heading {
+	color: var(--text-muted);
+	font-size: 0.8em;
+}
+
+.vault-dock:is([data-position="top"], [data-position="bottom"]):dir(rtl) {
+	flex-direction: row-reverse;
+}
+
+.vault-dock .vault-dock-actions {
+	display: flex;
+	flex: 0 0 auto;
+	direction: ltr;
+	gap: 2px;
+	align-items: center;
+	padding-inline-start: var(--size-4-1);
+	border-inline-start: var(--divider-width) solid var(--divider-color);
+}
+
+.vault-dock button.vault-dock-action {
+	--icon-size: 18px;
+
+	width: 28px;
+	height: 28px;
+	padding: 0;
+}
+
+.vault-dock button.vault-dock-action:focus-visible {
+	outline: 2px solid var(--background-modifier-border-focus);
+	outline-offset: -2px;
+}
+
 .vault-dock.vault-dock-mobile {
 	--vault-switcher-picture-size: calc(
 		var(--size-4-9) * var(--vault-switcher-tile-scale) * 1.2
@@ -84,6 +116,7 @@
 }
 
 .vault-dock:is([data-position="left"], [data-position="right"]) {
+	flex-direction: column;
 	align-items: stretch;
 	min-height: 0;
 	margin-block-start: var(--header-height);
@@ -136,8 +169,18 @@ body.is-translucent:not(.is-fullscreen) .vault-dock::before {
 .vault-dock:is([data-position="left"], [data-position="right"])
 	.vault-dock-tiles {
 	flex-direction: column;
+	min-height: 0;
 	overflow-x: hidden;
 	overflow-y: auto;
+}
+
+.vault-dock:is([data-position="left"], [data-position="right"])
+	.vault-dock-actions {
+	flex-direction: column;
+	margin-inline: var(--size-4-2);
+	padding: var(--size-4-1) 0;
+	border-inline-start: 0;
+	border-block-start: var(--divider-width) solid var(--divider-color);
 }
 
 .vault-dock .vault-dock-resize {

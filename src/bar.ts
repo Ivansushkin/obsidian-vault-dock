@@ -1,9 +1,14 @@
-import { type App, Menu, Notice } from "obsidian";
+import { type App, Menu, Notice, setIcon, setTooltip } from "obsidian";
 import type { BarPosition } from "./bar-position";
 import { BarResize } from "./bar-resize";
-import type { RegisteredVault } from "./desktop";
+import type { NativeDockActions, RegisteredVault } from "./desktop";
 import type { Translate } from "./i18n";
+import { addMenuHeading } from "./menu-heading";
 import type { PlaceholderColors } from "./placeholder-colors";
+import {
+	addSwitchingModeSection,
+	type SwitchingModeMenuActions,
+} from "./switching-mode-menu";
 import { createTile, getInitials, showInitials } from "./tile";
 import { TileAppearanceModal } from "./tile-appearance-modal";
 import { TileReorder } from "./tile-reorder";
@@ -15,6 +20,11 @@ const positionItems = [
 	["right", "barRight"],
 	["left", "barLeft"],
 ] as const;
+
+const nativeActionItems = [
+	["manageVaults", "open-vault"],
+	["openSettings", "lucide-settings"],
+] as const satisfies readonly [keyof NativeDockActions, string][];
 
 /** Move the existing bar to the requested workspace or sidebar position. */
 export function mountBar(
@@ -103,10 +113,14 @@ async function isStillImage(
 	}
 }
 
-/** Render vault tiles and manage their appearance actions. */
+/** Render vault tiles, their appearance controls and the native dock actions. */
 export class Bar {
 	readonly element: HTMLElement;
 	private readonly tiles: HTMLElement;
+	private readonly actionButtons: {
+		label: keyof NativeDockActions;
+		button: HTMLButtonElement;
+	}[] = [];
 	private readonly resize: BarResize;
 	private readonly reorder: TileReorder;
 	private readonly pictures = new Map<Element, TilePicture>();
@@ -138,10 +152,13 @@ export class Bar {
 		private readonly t: Translate,
 		private readonly onChangePosition: (position: BarPosition) => void,
 		private readonly onChangeHideLabels: (hideLabels: boolean) => void,
+		private readonly switchingMode: SwitchingModeMenuActions,
+		nativeActions: NativeDockActions,
 	) {
 		this.element = document.adoptNode(createDiv("vault-dock"));
 		this.tiles = this.element.createDiv("vault-dock-tiles");
 		this.tiles.setAttribute("role", "group");
+		this.createNativeActions(nativeActions);
 		this.resize = new BarResize(this.element, saveScale);
 		this.reorder = new TileReorder(
 			this.tiles,
@@ -149,7 +166,7 @@ export class Bar {
 			(move) => void this.moveTile(move),
 		);
 		this.element.addEventListener("contextmenu", (event) =>
-			this.showPositionMenu(event),
+			this.showDockMenu(event),
 		);
 		const win = document.defaultView;
 		if (
@@ -173,6 +190,30 @@ export class Bar {
 	localize(): void {
 		this.menu?.hide();
 		this.tiles.setAttribute("aria-label", this.t("vaults"));
+		for (const { label, button } of this.actionButtons) {
+			setTooltip(button, this.t(label));
+		}
+	}
+
+	/** Keep native controls outside the scrollable, replaceable list of vaults. */
+	private createNativeActions(nativeActions: NativeDockActions): void {
+		if (!nativeActions.manageVaults && !nativeActions.openSettings) {
+			return;
+		}
+		const group = this.element.createDiv("vault-dock-actions");
+		for (const [label, icon] of nativeActionItems) {
+			const action = nativeActions[label];
+			if (!action) {
+				continue;
+			}
+			const button = group.createEl("button", {
+				cls: "clickable-icon vault-dock-action",
+				attr: { type: "button" },
+			});
+			setIcon(button, icon);
+			button.addEventListener("click", () => action());
+			this.actionButtons.push({ label, button });
+		}
 	}
 
 	/** Clear interactions tied to the old placement before using the new one. */
@@ -350,8 +391,8 @@ export class Bar {
 		return menu;
 	}
 
-	/** Show the mounted position and current label visibility. */
-	private showPositionMenu(event: MouseEvent): void {
+	/** Show the controls that apply to the whole dock. */
+	private showDockMenu(event: MouseEvent): void {
 		event.preventDefault();
 		event.stopPropagation();
 		const position = this.element.dataset.position;
@@ -360,6 +401,8 @@ export class Bar {
 			return;
 		}
 		const menu = this.createMenu();
+		const document = this.element.ownerDocument;
+		addMenuHeading(menu, document, this.t("barPosition"));
 		for (const [value, label] of positionItems) {
 			menu.addItem((item) =>
 				item
@@ -370,12 +413,14 @@ export class Bar {
 		}
 		const hideLabels = this.labelsHidden;
 		menu.addSeparator();
+		addMenuHeading(menu, document, this.t("barAppearance"));
 		menu.addItem((item) =>
 			item
 				.setTitle(this.t("hideLabels"))
 				.setChecked(hideLabels)
 				.onClick(() => this.onChangeHideLabels(!hideLabels)),
 		);
+		addSwitchingModeSection(menu, document, this.t, this.switchingMode);
 		menu.showAtMouseEvent(event);
 	}
 
