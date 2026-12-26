@@ -56,12 +56,17 @@ test("the mobile bundle uses the native vault list and ignores old manual entrie
 	};
 	const buttons = [];
 	const nativeSwitches = [];
+	const sidebarDocument = { defaultView: { Event: class extends Event {} } };
 	const native = {
+		ownerDocument: sidebarDocument,
 		isConnected: true,
 		options: [],
 		value: "documents/Notes",
-		contains: (node) => node === native,
+		contains(node) {
+			return node === this;
+		},
 		dispatchEvent(event) {
+			assert.ok(event instanceof this.ownerDocument.defaultView.Event);
 			assert.equal(event.type, "change");
 			nativeSwitches.push(this.value);
 		},
@@ -73,34 +78,34 @@ test("the mobile bundle uses the native vault list and ignores old manual entrie
 			this.callback = callback;
 		}
 		observe(target) {
-			this.target = target;
 			observed.set(target, this.callback);
 		}
 		disconnect() {
-			observed.delete(this.target);
+			for (const [node, callback] of observed) {
+				if (callback === this.callback) {
+					observed.delete(node);
+				}
+			}
 		}
 	}
+	let ambiguous = false;
 	const createHeader = () => ({
-		isConnected: true,
 		after(dock) {
+			dock.ownerDocument = sidebarDocument;
 			this.nextElementSibling = dock;
 		},
-		contains(node) {
-			return node === this;
-		},
-		querySelector: () => currentSwitcher,
+		querySelectorAll: () =>
+			ambiguous ? [native, native] : [currentSwitcher].filter(Boolean),
 	});
 	let header = createHeader();
-	const document = {
-		body: {},
-		defaultView: win,
-		querySelector: () => header,
-		adoptNode(node) {
-			node.ownerDocument = this;
-			return node;
-		},
-	};
+	const inner = { querySelector: () => header };
+	const drawer = { querySelector: () => inner };
+	const leftSplit = {};
+	let attached = true;
+	let layoutChange;
 	const element = (parent) => ({
+		isConnected: true,
+		contains: (node) => buttons.includes(node),
 		classList: { toggle() {} },
 		style: { setProperty() {} },
 		addClass() {},
@@ -127,17 +132,39 @@ test("the mobile bundle uses the native vault list and ignores old manual entrie
 				}
 			}
 		},
-		remove() {},
+		remove() {
+			if (header.nextElementSibling === this) {
+				delete header.nextElementSibling;
+			}
+		},
 		parent,
 	});
 	class Plugin {
 		app = {
 			workspace: {
-				containerEl: {
-					ownerDocument: document,
+				containerEl: { ownerDocument: { defaultView: win } },
+				leftSplit,
+				iterateAllLeaves(visit) {
+					visit({ getRoot: () => ({}) });
+					visit({
+						getRoot: () => leftSplit,
+						view: { containerEl: { isConnected: false } },
+					});
+					if (attached) {
+						visit({
+							getRoot: () => leftSplit,
+							view: {
+								containerEl: {
+									isConnected: true,
+									closest: () => drawer,
+								},
+							},
+						});
+					}
 				},
 				onLayoutReady: (mount) => mount(),
-				on(type) {
+				on(type, callback) {
+					layoutChange = callback;
 					assert.equal(type, "layout-change");
 				},
 			},
@@ -190,7 +217,7 @@ test("the mobile bundle uses the native vault list and ignores old manual entrie
 	const plugin = new module.exports.default();
 	await plugin.onload();
 	assert.deepEqual(notices, []);
-	assert.equal(header.nextElementSibling.ownerDocument, document);
+	assert.equal(header.nextElementSibling.ownerDocument, sidebarDocument);
 	assert.equal(
 		header.nextElementSibling.className,
 		"vault-dock vault-dock-mobile",
@@ -205,7 +232,7 @@ test("the mobile bundle uses the native vault list and ignores old manual entrie
 		["language", "hideLabels", "tileScale"],
 	);
 
-	const observeStructure = observed.get(document.body);
+	const observeStructure = observed.get(header);
 	assert.equal(typeof observeStructure, "function");
 	currentSwitcher = native;
 	observeStructure([{ target: header }]);
@@ -215,8 +242,7 @@ test("the mobile bundle uses the native vault list and ignores old manual entrie
 		{ value: "icloud/Notes", text: "Notes" },
 		{ value: "manage-vaults", text: "Manage vaults…" },
 	);
-	const onOptionsChanged = observed.get(native);
-	assert.equal(typeof onOptionsChanged, "function");
+	const onOptionsChanged = () => observeStructure([{ target: native }]);
 	onOptionsChanged();
 	assert.equal(header.nextElementSibling.hidden, false);
 	assert.equal(buttons.length, 2);
@@ -228,6 +254,26 @@ test("the mobile bundle uses the native vault list and ignores old manual entrie
 	assert.deepEqual(nativeSwitches, []);
 	buttons[1].click();
 	assert.deepEqual(nativeSwitches, ["icloud/Notes"]);
+	const staleButton = buttons[0];
+	native.disabled = true;
+	onOptionsChanged();
+	assert.equal(header.nextElementSibling.hidden, true);
+	native.disabled = false;
+	onOptionsChanged();
+	staleButton.click();
+	assert.deepEqual(nativeSwitches, ["icloud/Notes"]);
+	native.options.unshift({ value: "icloud/Notes", text: "Duplicate" });
+	onOptionsChanged();
+	assert.equal(header.nextElementSibling.hidden, true);
+	native.options.shift();
+	onOptionsChanged();
+	assert.equal(buttons.length, 2);
+	ambiguous = true;
+	observeStructure([{ target: header }]);
+	assert.equal(header.nextElementSibling.hidden, true);
+	ambiguous = false;
+	observeStructure([{ target: header }]);
+	assert.equal(buttons.length, 2);
 	native.options = [];
 	onOptionsChanged();
 	assert.equal(header.nextElementSibling.hidden, true);
@@ -250,8 +296,6 @@ test("the mobile bundle uses the native vault list and ignores old manual entrie
 		],
 	};
 	observeStructure([{ target: header }]);
-	assert.equal(observed.has(native), false);
-	assert.equal(observed.has(currentSwitcher), true);
 	assert.deepEqual(
 		buttons.map(({ label }) => label),
 		["Other"],
@@ -262,17 +306,34 @@ test("the mobile bundle uses the native vault list and ignores old manual entrie
 	currentSwitcher = null;
 	removed.isConnected = false;
 	observeStructure([{ target: header }]);
-	assert.equal(observed.has(removed), false);
 	assert.equal(header.nextElementSibling.hidden, true);
 	assert.equal(buttons.length, 0);
-	header.isConnected = false;
+	const oldHeader = header;
 	header = createHeader();
 	currentSwitcher = native;
 	native.isConnected = true;
 	native.options = removed.options;
-	observeStructure([{ target: document.body }]);
+	observeStructure([{ target: inner }]);
+	assert.equal(observed.has(oldHeader), false);
 	assert.equal(header.nextElementSibling.hidden, false);
 	assert.equal(buttons.length, 1);
+	const dock = header.nextElementSibling;
+	dock.remove();
+	observed.get(inner)([{ target: inner }]);
+	assert.equal(header.nextElementSibling, dock);
+	const beforeReplacement = buttons[0];
+	currentSwitcher = { ...native };
+	beforeReplacement.click();
+	assert.deepEqual(nativeSwitches, ["icloud/Notes", "documents/Other"]);
+	attached = false;
+	layoutChange();
+	assert.equal(header.nextElementSibling, undefined);
+	assert.equal(observed.size, 0);
+	attached = true;
+	layoutChange();
+	assert.equal(header.nextElementSibling, dock);
+	assert.equal(buttons.length, 1);
 	plugin.dispose();
+	assert.equal(header.nextElementSibling, undefined);
 	assert.equal(observed.size, 0);
 });

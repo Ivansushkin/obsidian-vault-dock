@@ -81,9 +81,12 @@ switch without transferring window size or position.
 
 ## Switching on mobile
 
-Vault Dock automatically shows the vaults from Obsidian’s built-in switcher
-in the left sidebar. Tap a tile to switch. Enable Vault Dock in each vault
-where you want the panel to appear.
+Vault Dock shows tiles below Obsidian’s built-in vault switcher in the left
+sidebar. Tap a tile to switch. Enable Vault Dock in each vault where you
+want the panel to appear.
+
+The dock needs at least one tab in the left sidebar, such as Files or Search.
+It appears automatically when the tab and the built-in vault list are available.
 
 You can adjust the tile size, labels, and language in each vault. Obsidian
 handles the switch and the workspace state.

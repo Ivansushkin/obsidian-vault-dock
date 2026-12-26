@@ -75,6 +75,12 @@
 	box-sizing: border-box;
 }
 
+/* The native sidebar reserves the top inset for its own vault picker. */
+.is-sidebar-web-view .vault-dock.vault-dock-mobile,
+.workspace-drawer.is-docking .vault-dock.vault-dock-mobile {
+	order: -1;
+}
+
 .vault-dock-mobile .vault-dock-tiles {
 	padding-block: var(--size-4-2);
 }

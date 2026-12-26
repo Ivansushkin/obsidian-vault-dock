@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+
+- Fixed the missing dock on Android with Obsidian 1.16’s native interface.
+  The dock follows the built-in vault switcher when you change interfaces.
+- The mobile dock waits for a left sidebar tab and a usable vault list.
+  Tiles from a previous list can no longer trigger a switch.
+
 ## 1.2.0
 
 - Open Obsidian’s vault manager and settings from new buttons in the desktop

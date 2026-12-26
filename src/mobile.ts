@@ -6,32 +6,27 @@ import {
 	readMobileSettings,
 } from "./mobile-settings";
 import {
-	findMobileVaultSwitcher,
+	getMobileDrawer,
+	observeMobileDrawer,
 	openMobileVault,
 	readMobileVaults,
 } from "./mobile-vault-switcher";
 import { createTile, showInitials } from "./tile";
 import { DEFAULT_TILE_SCALE } from "./tile-scale";
 
-const DRAWER_HEADER =
-	".workspace-drawer.mod-left > .workspace-drawer-inner > .workspace-drawer-header";
-
 /** Mount the mobile dock and use Obsidian's native vault navigation. */
 export async function startMobileDock(plugin: Plugin): Promise<void> {
 	const { workspace } = plugin.app;
-	const doc = workspace.containerEl.ownerDocument;
 	let disposed = false;
-	const dock = doc.adoptNode(createDiv("vault-dock vault-dock-mobile"));
+	const dock = createDiv("vault-dock vault-dock-mobile");
 	const row = dock.createDiv("vault-dock-tiles");
 	row.setAttribute("role", "group");
-	let header: Element | null = null;
-	let switcher: HTMLSelectElement | undefined;
-	let structureObserver: MutationObserver | undefined;
-	let switcherObserver: MutationObserver | undefined;
+	let anchors: ReturnType<typeof getMobileDrawer> | undefined;
+	let observer: MutationObserver | undefined;
 	plugin.register(() => {
 		disposed = true;
-		structureObserver?.disconnect();
-		switcherObserver?.disconnect();
+		observer?.disconnect();
+		anchors = undefined;
 		dock.remove();
 	});
 
@@ -53,12 +48,13 @@ export async function startMobileDock(plugin: Plugin): Promise<void> {
 	const t: Translate = (key) =>
 		getMessages(settings.language, getLanguage())[key];
 	const render = () => {
-		const native = switcher;
+		const native = anchors?.switcher;
 		const vaults = readMobileVaults(native);
 		const select = (id: string) => {
 			if (
-				native !== switcher ||
 				!native ||
+				native !== anchors?.switcher ||
+				native !== getMobileDrawer(workspace).switcher ||
 				!openMobileVault(native, id)
 			) {
 				new Notice(t("mobileSwitchFailed"));
@@ -74,37 +70,17 @@ export async function startMobileDock(plugin: Plugin): Promise<void> {
 		dock.hidden = vaults.length === 0;
 		row.replaceChildren();
 		for (const vault of vaults) {
-			const { tile, picture } = createTile(row, vault, select);
+			const { tile, picture } = createTile(row, vault, (id) => {
+				if (!disposed && tile.isConnected && row.contains(tile)) {
+					select(id);
+				}
+			});
 			if (vault.id === native?.value) {
 				tile.setAttribute("aria-current", "true");
 			}
 			showInitials(picture, vault.name);
 		}
 		row.scrollLeft = scrollLeft;
-	};
-	const mount = (nextHeader: Element | null) => {
-		header = nextHeader;
-		if (!header) {
-			dock.remove();
-		} else if (header.nextElementSibling !== dock) {
-			header.after(dock);
-		}
-		const next = findMobileVaultSwitcher(header);
-		if (next !== switcher) {
-			switcherObserver?.disconnect();
-			switcher = next;
-			if (next) {
-				switcherObserver ??= new MutationObserver(render);
-				switcherObserver.observe(next, {
-					childList: true,
-					subtree: true,
-					characterData: true,
-					attributes: true,
-					attributeFilter: ["disabled", "label", "selected", "value"],
-				});
-			}
-			render();
-		}
 	};
 
 	let pending = Promise.resolve();
@@ -142,32 +118,38 @@ export async function startMobileDock(plugin: Plugin): Promise<void> {
 	plugin.addSettingTab(settingsTab);
 	render();
 	workspace.onLayoutReady(() => {
-		if (!disposed) {
-			const mountFromDocument = () =>
-				mount(doc.querySelector(DRAWER_HEADER));
-			mountFromDocument();
-			plugin.registerEvent(
-				workspace.on("layout-change", mountFromDocument),
-			);
-			structureObserver = new MutationObserver((records) => {
-				const nextHeader = header?.isConnected
-					? header
-					: doc.querySelector(DRAWER_HEADER);
-				if (
-					nextHeader !== header ||
-					records.some(
-						({ target }) =>
-							header?.contains(target) &&
-							!switcher?.contains(target),
-					)
-				) {
-					mount(nextHeader);
-				}
-			});
-			structureObserver.observe(doc.body, {
-				childList: true,
-				subtree: true,
-			});
+		if (disposed) {
+			return;
 		}
+		const sync = (records: MutationRecord[] = []) => {
+			if (disposed) {
+				return;
+			}
+			const previous = anchors;
+			anchors = getMobileDrawer(workspace);
+			const { drawer, inner, header, switcher } = anchors;
+			if (
+				drawer !== previous?.drawer ||
+				inner !== previous?.inner ||
+				header !== previous?.header
+			) {
+				observer?.disconnect();
+				observer = observeMobileDrawer(anchors, sync);
+			}
+			if (!header) {
+				dock.remove();
+			} else if (header.nextElementSibling !== dock) {
+				header.after(dock);
+			}
+			if (
+				header !== previous?.header ||
+				switcher !== previous?.switcher ||
+				records.some(({ target }) => switcher?.contains(target))
+			) {
+				render();
+			}
+		};
+		sync();
+		plugin.registerEvent(workspace.on("layout-change", () => sync()));
 	});
 }
